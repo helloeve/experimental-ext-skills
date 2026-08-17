@@ -9,61 +9,80 @@ import type {
   Resource,
 } from "@modelcontextprotocol/sdk/types.js";
 
-export const SkillSchema = z.object({
-  name: z.string().min(1).max(64).regex(/^[a-z0-9-]+$/),
+/**
+ * Identifier for the "Progressive Disclosure via Activatable Groups" extension.
+ * Negotiated via the standard `extensions` capability fields rather than a
+ * top-level capability.
+ */
+export const GROUPS_EXTENSION = "io.modelcontextprotocol/groups";
+
+// Identifier constraints: 1–64 chars, lowercase alphanumeric and hyphens, with
+// no leading, trailing, or consecutive hyphens.
+const GROUP_NAME_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const GroupSchema = z.object({
+  name: z.string().min(1).max(64).regex(GROUP_NAME_REGEX),
   title: z.string().optional(),
   description: z.string(),
   _meta: z.record(z.unknown()).optional()
 });
 
-export type Skill = {
+export type Group = {
   name: string;
   title?: string;
   description: string;
   _meta?: Record<string, unknown>;
 };
 
-export const ListSkillsRequestSchema: any = z.object({
-  method: z.literal("skills/list")
+export const ListGroupsRequestSchema: any = z.object({
+  method: z.literal("groups/list")
 }).passthrough();
 
-export interface ListSkillsRequest extends PaginatedRequest {
-  method: "skills/list";
+export interface ListGroupsRequest extends PaginatedRequest {
+  method: "groups/list";
 }
 
-export const ListSkillsResultSchema: any = z.object({
-  skills: z.array(SkillSchema)
+export const ListGroupsResultSchema: any = z.object({
+  groups: z.array(GroupSchema)
 }).passthrough();
 
-export interface ListSkillsResult extends PaginatedResult {
-  skills: Skill[];
+export interface ListGroupsResult extends PaginatedResult {
+  groups: Group[];
 }
 
-export const ActivateSkillRequestSchema: any = z.object({
-  method: z.literal("skills/activate"),
+export const ActivateGroupRequestSchema: any = z.object({
+  method: z.literal("groups/activate"),
   params: z.object({ name: z.string() }).passthrough()
 }).passthrough();
 
-export interface ActivateSkillRequest extends Request {
-  method: "skills/activate";
+export interface ActivateGroupRequest extends Request {
+  method: "groups/activate";
   params: {
     name: string;
     [key: string]: unknown;
   };
 }
 
-export const ActivateSkillResultSchema: any = z.object({
-  instructions: z.string()
+export const ActivateGroupResultSchema: any = z.object({
+  // Both fields are optional, but an activation MUST carry at least one of
+  // them. A primitives-only group (e.g. a toolset) omits `instructions`; a
+  // knowledge bundle may carry `instructions` alone.
+  instructions: z.string().optional()
 }).passthrough();
 
-export interface SkillContents {
+/**
+ * Scoped primitives bundled with a group and returned in the
+ * `groups/activate` response. These MUST NOT appear in top-level
+ * tools/list, prompts/list, or resources/list.
+ */
+export interface GroupContents {
   tools?: Tool[];
   prompts?: Prompt[];
   resources?: Resource[];
-  skills?: Skill[];
+  groups?: Group[];
 }
 
-export interface ActivateSkillResult extends Result {
-  instructions: string;
-  contents?: SkillContents;
+export interface ActivateGroupResult extends Result {
+  instructions?: string;
+  contents?: GroupContents;
 }

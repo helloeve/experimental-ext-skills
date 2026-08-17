@@ -1,5 +1,5 @@
 {
-  "name": "example-skills-client",
+  "name": "example-groups-client",
   "version": "1.0.0",
   "type": "module",
   "main": "dist/index.js",
@@ -8,7 +8,7 @@
     "build": "tsc"
   },
   "dependencies": {
-    "@modelcontextprotocol/mcp-native-skills": "file:../../../typescript/sdk",
+    "@modelcontextprotocol/mcp-groups": "file:../../../typescript/sdk",
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {

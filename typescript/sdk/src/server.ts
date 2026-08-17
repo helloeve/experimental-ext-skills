@@ -1,40 +1,52 @@
 import {
-  ListSkillsRequestSchema,
-  ActivateSkillRequestSchema,
-  Skill,
-  SkillContents
+  ListGroupsRequestSchema,
+  ActivateGroupRequestSchema,
+  Group,
+  GroupContents
 } from "./types.js";
 
-export interface ServerSkill {
-  skill: Skill;
-  instructions: (params: { name: string }) => string | Promise<string>;
-  contents?: (params: { name: string }) => SkillContents | Promise<SkillContents>;
+export interface ServerGroup {
+  group: Group;
+  /**
+   * Optional. A group MAY omit instructions — e.g. a primitives-only toolset
+   * that only needs to reveal its scoped tools on activation.
+   */
+  instructions?: (params: { name: string }) => string | Promise<string>;
+  contents?: (params: { name: string }) => GroupContents | Promise<GroupContents>;
 }
 
 /**
- * A helper to register MCP-native Skills handlers on a standard Server.
+ * A helper to register handlers for the `io.modelcontextprotocol/groups`
+ * extension on a standard Server.
  */
-export function setupSkills(server: any, skills: ServerSkill[]) {
-  server.setRequestHandler(ListSkillsRequestSchema, async (request: any) => {
+export function setupGroups(server: any, groups: ServerGroup[]) {
+  server.setRequestHandler(ListGroupsRequestSchema, async () => {
     return {
-      skills: skills.map(s => s.skill),
+      groups: groups.map(g => g.group),
     };
   });
 
-  server.setRequestHandler(ActivateSkillRequestSchema, async (request: any) => {
+  server.setRequestHandler(ActivateGroupRequestSchema, async (request: any) => {
     const name = request.params.name;
-    const s = skills.find((sk) => sk.skill.name === name);
+    const g = groups.find((gr) => gr.group.name === name);
 
-    if (!s) {
-      throw new Error(`Skill not found: ${name}`);
+    if (!g) {
+      throw new Error(`Group not found: ${name}`);
     }
 
-    const instructions = await s.instructions({ name });
-    const contents = s.contents ? await s.contents({ name }) : undefined;
+    const instructions = g.instructions ? await g.instructions({ name }) : undefined;
+    const contents = g.contents ? await g.contents({ name }) : undefined;
+
+    // An activation carries no meaning without at least one of these.
+    if (instructions === undefined && contents === undefined) {
+      throw new Error(
+        `Group '${name}' activated with neither instructions nor contents`
+      );
+    }
 
     return {
-      instructions,
-      contents,
+      ...(instructions !== undefined ? { instructions } : {}),
+      ...(contents !== undefined ? { contents } : {}),
     };
   });
 }

@@ -1,30 +1,30 @@
 import {
-  ListSkillsResultSchema,
-  ListSkillsResult,
-  ActivateSkillResultSchema,
-  ActivateSkillResult
+  ListGroupsResultSchema,
+  ListGroupsResult,
+  ActivateGroupResultSchema,
+  ActivateGroupResult
 } from "./types.js";
 
-export class SkillsClient {
+export class GroupsClient {
   constructor(private client: any) {}
 
-  async listSkills(cursor?: string) {
+  async listGroups(cursor?: string) {
     return this.client.request(
       {
-        method: "skills/list",
+        method: "groups/list",
         params: cursor ? { cursor } : undefined
       } as any,
-      ListSkillsResultSchema as any
-    ) as Promise<ListSkillsResult>;
+      ListGroupsResultSchema as any
+    ) as Promise<ListGroupsResult>;
   }
 
-  async activateSkill(name: string) {
+  async activateGroup(name: string) {
     return this.client.request(
       {
-        method: "skills/activate",
+        method: "groups/activate",
         params: { name }
       } as any,
-      ActivateSkillResultSchema as any
-    ) as Promise<ActivateSkillResult>;
+      ActivateGroupResultSchema as any
+    ) as Promise<ActivateGroupResult>;
   }
 }

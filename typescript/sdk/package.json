@@ -1,7 +1,7 @@
 {
-  "name": "@modelcontextprotocol/mcp-native-skills",
+  "name": "@modelcontextprotocol/mcp-groups",
   "version": "0.1.0",
-  "description": "SDK for the MCP-Native Skills SEP",
+  "description": "SDK for the Progressive Disclosure via Activatable Groups extension (io.modelcontextprotocol/groups)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
