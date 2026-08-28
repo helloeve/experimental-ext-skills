@@ -28,8 +28,8 @@ async function main() {
 
   // 1. A skill-shaped group: instructions + a scoped tool.
   console.log(`\n================================================`);
-  console.log(`Activating group: weather-forecaster (skill)`);
-  const weatherResponse = await groups.activateGroup("weather-forecaster");
+  console.log(`Fetching group: weather-forecaster (skill)`);
+  const weatherResponse = await groups.getGroup("weather-forecaster");
   console.log(JSON.stringify(weatherResponse, null, 2));
 
   const weatherTool = (weatherResponse.contents?.tools || []).find(t => t.name === "get_weather");
@@ -44,8 +44,8 @@ async function main() {
 
   // 2. A knowledge bundle: instructions + scoped resources, no tools.
   console.log(`\n================================================`);
-  console.log(`Activating group: knowledge-base (knowledge bundle)`);
-  const kbResponse = await groups.activateGroup("knowledge-base");
+  console.log(`Fetching group: knowledge-base (knowledge bundle)`);
+  const kbResponse = await groups.getGroup("knowledge-base");
   console.log(JSON.stringify(kbResponse, null, 2));
 
   const docResource = (kbResponse.contents?.resources || []).find(r => r.uri.includes("project-guidelines"));
@@ -57,8 +57,8 @@ async function main() {
 
   // 3. A toolset: scoped tools with NO instructions.
   console.log(`\n================================================`);
-  console.log(`Activating group: calendar (toolset, no instructions)`);
-  const calResponse = await groups.activateGroup("calendar");
+  console.log(`Fetching group: calendar (toolset, no instructions)`);
+  const calResponse = await groups.getGroup("calendar");
   console.log(JSON.stringify(calResponse, null, 2));
 
   const eventsTool = (calResponse.contents?.tools || []).find(t => t.name === "list_events");

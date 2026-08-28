@@ -1,6 +1,6 @@
 import {
   ListGroupsRequestSchema,
-  ActivateGroupRequestSchema,
+  GetGroupRequestSchema,
   Group,
   GroupContents
 } from "./types.js";
@@ -26,7 +26,7 @@ export function setupGroups(server: any, groups: ServerGroup[]) {
     };
   });
 
-  server.setRequestHandler(ActivateGroupRequestSchema, async (request: any) => {
+  server.setRequestHandler(GetGroupRequestSchema, async (request: any) => {
     const name = request.params.name;
     const g = groups.find((gr) => gr.group.name === name);
 
@@ -37,7 +37,7 @@ export function setupGroups(server: any, groups: ServerGroup[]) {
     const instructions = g.instructions ? await g.instructions({ name }) : undefined;
     const contents = g.contents ? await g.contents({ name }) : undefined;
 
-    // An activation carries no meaning without at least one of these.
+    // A response carries no meaning without at least one of these.
     if (instructions === undefined && contents === undefined) {
       throw new Error(
         `Group '${name}' activated with neither instructions nor contents`

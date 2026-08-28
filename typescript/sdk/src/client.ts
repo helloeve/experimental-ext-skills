@@ -1,8 +1,8 @@
 import {
   ListGroupsResultSchema,
   ListGroupsResult,
-  ActivateGroupResultSchema,
-  ActivateGroupResult
+  GetGroupResultSchema,
+  GetGroupResult
 } from "./types.js";
 
 export class GroupsClient {
@@ -18,13 +18,18 @@ export class GroupsClient {
     ) as Promise<ListGroupsResult>;
   }
 
-  async activateGroup(name: string) {
+  /**
+   * Fetch a group's instructions and scoped primitives. This is a stateless
+   * read — it does not change server state. The caller decides whether and
+   * when to surface the returned primitives to the model.
+   */
+  async getGroup(name: string) {
     return this.client.request(
       {
-        method: "groups/activate",
+        method: "groups/get",
         params: { name }
       } as any,
-      ActivateGroupResultSchema as any
-    ) as Promise<ActivateGroupResult>;
+      GetGroupResultSchema as any
+    ) as Promise<GetGroupResult>;
   }
 }

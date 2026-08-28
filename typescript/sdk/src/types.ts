@@ -50,30 +50,31 @@ export interface ListGroupsResult extends PaginatedResult {
   groups: Group[];
 }
 
-export const ActivateGroupRequestSchema: any = z.object({
-  method: z.literal("groups/activate"),
+export const GetGroupRequestSchema: any = z.object({
+  method: z.literal("groups/get"),
   params: z.object({ name: z.string() }).passthrough()
 }).passthrough();
 
-export interface ActivateGroupRequest extends Request {
-  method: "groups/activate";
+export interface GetGroupRequest extends Request {
+  method: "groups/get";
   params: {
     name: string;
     [key: string]: unknown;
   };
 }
 
-export const ActivateGroupResultSchema: any = z.object({
-  // Both fields are optional, but an activation MUST carry at least one of
-  // them. A primitives-only group (e.g. a toolset) omits `instructions`; a
-  // knowledge bundle may carry `instructions` alone.
+export const GetGroupResultSchema: any = z.object({
+  // Both fields are optional, but a response MUST carry at least one of them.
+  // A primitives-only group (e.g. a toolset) omits `instructions`; a knowledge
+  // bundle may carry `instructions` alone.
   instructions: z.string().optional()
 }).passthrough();
 
 /**
  * Scoped primitives bundled with a group and returned in the
- * `groups/activate` response. These MUST NOT appear in top-level
- * tools/list, prompts/list, or resources/list.
+ * `groups/get` response. These are omitted from top-level tools/list,
+ * prompts/list, and resources/list for discovery purposes, but remain
+ * invokable server-side.
  */
 export interface GroupContents {
   tools?: Tool[];
@@ -82,7 +83,7 @@ export interface GroupContents {
   groups?: Group[];
 }
 
-export interface ActivateGroupResult extends Result {
+export interface GetGroupResult extends Result {
   instructions?: string;
   contents?: GroupContents;
 }

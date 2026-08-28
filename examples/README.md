@@ -14,8 +14,8 @@ extension (`io.modelcontextprotocol/groups`), built on the
   - `calendar` — a **toolset**: scoped tools with *no* instructions
     (demonstrates that `instructions` is optional).
 - [`groups-client`](./groups-client/typescript) — a client that calls
-  `groups/list`, then `groups/activate` for each group, and invokes the scoped
-  tools/resources revealed by activation.
+  `groups/list`, then `groups/get` for each group, and invokes the scoped
+  tools/resources the fetch reveals.
 
 The client launches the server itself over stdio, so you run **only the
 client** — no need to start the server separately.
@@ -55,9 +55,9 @@ cd examples/groups-client/typescript && npm run build && cd ../../../    # 3. cl
 cd examples/groups-client/typescript && npm start        # or: node dist/index.js
 ```
 
-You should see `groups/list` return the three groups, followed by an
-`groups/activate` round-trip for each — note that `calendar`'s activation
-returns `contents` with no `instructions` field.
+You should see `groups/list` return the three groups, followed by a
+`groups/get` round-trip for each — note that `calendar`'s response returns
+`contents` with no `instructions` field.
 
 ## Rebuilding after edits
 

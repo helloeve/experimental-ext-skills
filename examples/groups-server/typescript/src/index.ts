@@ -93,8 +93,40 @@ const calendarGroup: ServerGroup = {
 setupGroups(server, [weatherGroup, knowledgeBaseGroup, calendarGroup]);
 
 // Scoped tools and resources are routed through ordinary tools/call and
-// resources/read once the client has activated the group that reveals them.
-import { CallToolRequestSchema, ReadResourceRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+// resources/read once the client has fetched the group that reveals them.
+import {
+  CallToolRequestSchema,
+  ReadResourceRequestSchema,
+  ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ListResourceTemplatesRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+
+// A top-level tool that is NOT part of any group: an always-on utility exposed
+// through the normal `tools/list`, available without opening a group. A
+// realistic server mixes such always-on tools with group-gated ones.
+const echoTool = {
+  name: "echo",
+  description:
+    "Echo back a message. A general-purpose utility that is always available (not part of any capability group).",
+  inputSchema: {
+    type: "object",
+    properties: {
+      message: { type: "string", description: "Text to echo back." },
+    },
+    required: ["message"],
+  },
+};
+
+// This server advertises `tools` and `resources` capabilities, so clients probe
+// the list endpoints at startup. `tools/list` returns only the always-on tools;
+// group-scoped primitives are intentionally hidden here (discovery-gating) and
+// revealed only via `groups/get`. `resources/list` is empty for the same reason.
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [echoTool] }));
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [] }));
+server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({
+  resourceTemplates: [],
+}));
 
 server.setRequestHandler(ReadResourceRequestSchema, async (request: any) => {
   const uri = request.params.uri;
@@ -120,6 +152,16 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request: any) => {
 });
 
 server.setRequestHandler(CallToolRequestSchema, async (request: any) => {
+  if (request.params.name === "echo") {
+    return {
+      content: [
+        {
+          type: "text",
+          text: `echo: ${request.params.arguments?.message ?? ""}`,
+        }
+      ]
+    };
+  }
   if (request.params.name === "get_weather") {
     return {
       content: [
